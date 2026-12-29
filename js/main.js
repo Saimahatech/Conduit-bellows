@@ -52,6 +52,8 @@ const state = {
   maintenanceTime: 0,
   maintenanceGoal: 10,
   operatingWindow: 45,
+  syncPulses: 0,
+  syncCooldown: 0,
   levelComplete: false,
 };
 
@@ -79,6 +81,8 @@ function startLevel(level) {
   state.maintenanceTime = 0;
   state.maintenanceGoal = level === 1 ? 10 : level === 2 ? 15 : level === 3 ? 20 : 25;
   state.operatingWindow = 45;
+  state.syncPulses = 0;
+  state.syncCooldown = 0;
   state.levelComplete = false;
   state.player = new Player(state.width / 2, state.height / 2);
   state.bellows = createBellowsAssemblies(state.width, state.height, level);
@@ -128,6 +132,14 @@ function update(dt) {
     state.operatingWindow = Math.max(0, state.operatingWindow - dt);
     const phase = Math.floor(state.elapsed / 10) % 3;
     state.targetHeat = phase === 0 ? 700 : phase === 1 ? 850 : 950;
+
+    // Advanced bellows synchronization: 2+ bellows surging together
+    state.syncCooldown = Math.max(0, state.syncCooldown - dt);
+    const surgingCount = state.bellows.filter((b) => b.surge > 0.25).length;
+    if (surgingCount >= 2 && state.syncCooldown <= 0) {
+      state.syncPulses += 1;
+      state.syncCooldown = 1.2;
+    }
   }
   updateTemperatureHud(dt);
 }
@@ -190,13 +202,15 @@ function updateTemperatureHud(dt) {
   }
 
   const aligned = state.bellows[0] ? state.bellows[0].alignedPulses : 0;
-  const alignmentMet = state.level >= 2 || aligned >= 3;
+  const alignmentMet = state.level === 1 ? aligned >= 3 : state.level >= 4 ? state.syncPulses >= 3 : true;
   if (!state.levelComplete && state.maintenanceTime >= state.maintenanceGoal && alignmentMet && state.stability > 0) {
     state.levelComplete = true;
-    completeTitle.textContent = `Level ${state.level} Complete!`;
+    completeTitle.textContent = state.level >= 4 ? 'All 4 Levels Complete!' : `Level ${state.level} Complete!`;
     completeSummary.textContent = state.level === 1
       ? `Aligned Pulses: ${aligned} • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`
-      : `All Hearths Stabilized • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`;
+      : state.level >= 4
+        ? `Sync Pulses: ${state.syncPulses} • Stability: ${Math.round(state.stability)}% • Window Left: ${Math.ceil(state.operatingWindow)}s`
+        : `All Hearths Stabilized • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`;
     if (state.level < 4) {
       btnNextLevel.textContent = `Continue to Level ${state.level + 1}`;
       btnNextLevel.classList.remove('hidden');
@@ -273,7 +287,7 @@ function render() {
         ? ` • Pressure: ${state.pressureBalanced ? 'Balanced' : 'IMBALANCED!'}`
         : '';
       const windowText = state.level >= 4
-        ? ` • Window: ${Math.ceil(state.operatingWindow)}s`
+        ? ` • Sync: ${Math.min(state.syncPulses, 3)}/3 • Window: ${Math.ceil(state.operatingWindow)}s`
         : '';
       ctx.fillText(
         `${prefix}Stability: ${Math.round(state.stability)}%${balanceText}${windowText} • ${holdLabel}: ${state.maintenanceTime.toFixed(1)}/${state.maintenanceGoal}s`,
