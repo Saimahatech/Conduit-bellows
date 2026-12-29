@@ -144,6 +144,19 @@ function setupInput() {
       if (state.screen === 'playing' || state.screen === 'instructions') {
         setScreen('menu');
       }
+      return;
+    }
+
+    if (state.screen === 'playing') {
+      const levelMap = { Digit1: 1, Digit2: 2, Digit3: 3 };
+      for (const assembly of state.bellows) {
+        if (!assembly.isPlayerNear) continue;
+        if (levelMap[e.code]) {
+          assembly.setPressureLevel(levelMap[e.code]);
+        } else if (e.code === 'KeyQ') {
+          assembly.adjustPressureLevel(1);
+        }
+      }
     }
   });
   window.addEventListener('keyup', (e) => state.keys.delete(e.code));
@@ -178,6 +191,21 @@ function setupInput() {
   window.addEventListener('pointerup', () => {
     state.pointer.down = false;
   });
+
+  canvas.addEventListener('wheel', (e) => {
+    if (state.screen !== 'playing') return;
+    const rect = canvas.getBoundingClientRect();
+    const px = e.clientX - rect.left;
+    const py = e.clientY - rect.top;
+    const delta = e.deltaY < 0 ? 1 : -1;
+
+    for (const assembly of state.bellows) {
+      if (assembly.containsPoint(px, py) || assembly.isPlayerNear) {
+        assembly.adjustPressureLevel(delta);
+        break;
+      }
+    }
+  }, { passive: true });
 }
 
 function init() {

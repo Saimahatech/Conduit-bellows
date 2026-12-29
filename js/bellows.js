@@ -2,6 +2,12 @@
  * Plasma conduit bellows assemblies with interactive compression controls.
  */
 
+const PRESSURE_LEVELS = [
+  { level: 1, label: 'LOW', maxPressure: 0.35, color: '#2ea043' },
+  { level: 2, label: 'MED', maxPressure: 0.7, color: '#d29922' },
+  { level: 3, label: 'HIGH', maxPressure: 1.0, color: '#38bdf8' },
+];
+
 export class BellowsAssembly {
   /**
    * @param {number} x - Center X
@@ -17,9 +23,29 @@ export class BellowsAssembly {
     this.minHeight = 30;
     this.compression = 0; // 0 (expanded) to 1 (fully compressed)
     this.targetCompression = 0;
+    this.pressureIndex = 1; // Default: MED (index 1)
+    this.bladderPressure = 0; // 0 to 1
     this.surge = 0; // Visual pulse emitted on release
     this.interactRadius = 72;
     this.isPlayerNear = false;
+  }
+
+  /**
+   * Set pressure level (1-3).
+   * @param {number} level
+   */
+  setPressureLevel(level) {
+    const idx = Math.max(0, Math.min(PRESSURE_LEVELS.length - 1, level - 1));
+    this.pressureIndex = idx;
+  }
+
+  /**
+   * Cycle pressure level up or down.
+   * @param {number} delta - +1 or -1
+   */
+  adjustPressureLevel(delta) {
+    const len = PRESSURE_LEVELS.length;
+    this.pressureIndex = (this.pressureIndex + delta + len) % len;
   }
 
   /**
@@ -50,15 +76,25 @@ export class BellowsAssembly {
     const isCompressing = spaceHeld || pointerHeld;
 
     const prevCompression = this.compression;
-    this.targetCompression = isCompressing ? 1 : 0;
+    const preset = PRESSURE_LEVELS[this.pressureIndex];
+    this.targetCompression = isCompressing ? preset.maxPressure : 0;
 
     // Smoothly compress when held, spring back faster on release
     const speed = isCompressing ? 3.5 : 6.0;
     this.compression += (this.targetCompression - this.compression) * Math.min(1, speed * dt);
 
-    // Trigger plasma surge when releasing from significant compression
-    if (!isCompressing && prevCompression > 0.35 && this.compression < prevCompression) {
-      this.surge = Math.max(this.surge, prevCompression);
+    // Air bladder builds pressure up to the selected level while compressing
+    if (isCompressing) {
+      this.bladderPressure = Math.min(
+        preset.maxPressure,
+        this.bladderPressure + dt * 0.85
+      );
+    } else {
+      // Discharge bladder pressure on release
+      if (prevCompression > 0.2 && this.bladderPressure > 0.15) {
+        this.surge = Math.max(this.surge, this.bladderPressure);
+      }
+      this.bladderPressure = Math.max(0, this.bladderPressure - dt * 1.8);
     }
 
     this.surge = Math.max(0, this.surge - dt * 2.2);
@@ -124,6 +160,7 @@ export class BellowsAssembly {
     ctx.stroke();
 
     // Side pressure gauge bar
+    const preset = PRESSURE_LEVELS[this.pressureIndex];
     const gaugeX = this.x + halfW + 10;
     const gaugeH = 44;
     const gaugeY = this.y - gaugeH / 2;
@@ -133,9 +170,21 @@ export class BellowsAssembly {
     ctx.fillRect(gaugeX, gaugeY, 6, gaugeH);
     ctx.strokeRect(gaugeX, gaugeY, 6, gaugeH);
 
-    const fillH = gaugeH * this.compression;
-    ctx.fillStyle = this.compression > 0.75 ? '#38bdf8' : '#2ea043';
+    // Target pressure cap marker
+    const capY = gaugeY + gaugeH - gaugeH * preset.maxPressure;
+    ctx.fillStyle = '#e6edf3';
+    ctx.fillRect(gaugeX - 2, capY, 10, 2);
+
+    const fillH = gaugeH * this.bladderPressure;
+    ctx.fillStyle = preset.color;
     ctx.fillRect(gaugeX + 1, gaugeY + gaugeH - fillH, 4, fillH);
+
+    // Pressure level badge
+    ctx.fillStyle = preset.color;
+    ctx.font = '700 10px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText(`LVL ${preset.level} (${preset.label})`, this.x, bottomY + 6);
 
     // Interaction prompt when player is nearby
     if (this.isPlayerNear) {
@@ -143,7 +192,7 @@ export class BellowsAssembly {
       ctx.font = '600 11px system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'bottom';
-      ctx.fillText('Hold Space / Click', this.x, topY - 8);
+      ctx.fillText('Space/Click: Compress • 1-3/Scroll: Level', this.x, topY - 8);
     }
 
     ctx.restore();
