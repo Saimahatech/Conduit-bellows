@@ -45,11 +45,13 @@ export function renderVisibilityMask(ctx, width, height, elapsed, player, level 
     maskCtx.fill();
   }
 
-  // 2. Rotating overhead spotlights (intermittent interruptions in Level 3)
+  // 2. Rotating overhead spotlights (intermittent interruptions in Level 3+, dynamic speed in Level 5)
   const spotlightInterrupted = level >= 3 && (elapsed % 7) > 5.2;
+  const speedA = level >= 5 ? 1.25 : 0.7;
+  const speedB = level >= 5 ? 1.05 : 0.6;
   const spotlights = spotlightInterrupted ? [] : [
-    { x: width * 0.25, y: 0, angle: Math.PI / 2 + Math.sin(elapsed * 0.7) * 0.65, range: height * 0.95, spread: 0.28 },
-    { x: width * 0.75, y: height, angle: -Math.PI / 2 + Math.cos(elapsed * 0.6) * 0.65, range: height * 0.95, spread: 0.28 },
+    { x: width * 0.25, y: 0, angle: Math.PI / 2 + Math.sin(elapsed * speedA) * 0.75, range: height * 0.95, spread: 0.26 },
+    { x: width * 0.75, y: height, angle: -Math.PI / 2 + Math.cos(elapsed * speedB) * 0.75, range: height * 0.95, spread: 0.26 },
   ];
 
   for (const spot of spotlights) {

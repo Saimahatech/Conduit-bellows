@@ -7,6 +7,7 @@ export class VoltageSurgeManager {
     this.timer = 4.0; // Time until next surge
     this.activeSurge = null; // { x, y, w, h, phase: 'warning' | 'active', elapsed, duration }
     this.drone = { x: 0, y: 0, vx: 130, radius: 16, initialized: false };
+    this.drone2 = { x: 0, y: 0, vx: -155, radius: 14, initialized: false };
   }
 
   /**
@@ -43,6 +44,22 @@ export class VoltageSurgeManager {
       }
       if (player && Math.hypot(player.x - this.drone.x, player.y - this.drone.y) < player.radius + this.drone.radius) {
         shockingPlayer = true;
+      }
+
+      if (level >= 5) {
+        if (!this.drone2.initialized) {
+          this.drone2.x = width / 2;
+          this.drone2.y = height * 0.66;
+          this.drone2.initialized = true;
+        }
+        this.drone2.x += this.drone2.vx * dt;
+        if (this.drone2.x <= minX || this.drone2.x >= maxX) {
+          this.drone2.vx *= -1;
+          this.drone2.x = Math.max(minX, Math.min(maxX, this.drone2.x));
+        }
+        if (player && Math.hypot(player.x - this.drone2.x, player.y - this.drone2.y) < player.radius + this.drone2.radius) {
+          shockingPlayer = true;
+        }
       }
     }
 
@@ -115,6 +132,21 @@ export class VoltageSurgeManager {
       ctx.beginPath();
       ctx.arc(this.drone.x, this.drone.y, 5, 0, Math.PI * 2);
       ctx.fill();
+
+      if (level >= 5 && this.drone2.initialized) {
+        ctx.fillStyle = '#30363d';
+        ctx.strokeStyle = '#f85149';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(this.drone2.x, this.drone2.y, this.drone2.radius, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#ffa657';
+        ctx.beginPath();
+        ctx.arc(this.drone2.x, this.drone2.y, 4, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     }
 

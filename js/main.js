@@ -320,9 +320,12 @@ function render() {
       const balanceText = state.level >= 2
         ? ` • Pressure: ${state.pressureBalanced ? 'Balanced' : 'IMBALANCED!'}`
         : '';
-      const windowText = state.level >= 4
-        ? ` • Sync: ${Math.min(state.syncPulses, 3)}/3 • Window: ${Math.ceil(state.operatingWindow)}s`
-        : '';
+      const alignedCount = state.bellows.filter((b) => b.alignedPulses >= 1).length;
+      const windowText = state.level >= 5
+        ? ` • Aligned: ${alignedCount}/3 • Sync: ${Math.min(state.syncPulses, 3)}/3 • Window: ${Math.ceil(state.operatingWindow)}s`
+        : state.level >= 4
+          ? ` • Sync: ${Math.min(state.syncPulses, 3)}/3 • Window: ${Math.ceil(state.operatingWindow)}s`
+          : '';
       ctx.fillText(
         `${prefix}Stability: ${Math.round(state.stability)}%${balanceText}${windowText} • ${holdLabel}: ${state.maintenanceTime.toFixed(1)}/${state.maintenanceGoal}s`,
         width / 2,
