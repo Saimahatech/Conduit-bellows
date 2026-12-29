@@ -147,14 +147,22 @@ function render() {
     ctx.fillText('WASD / Click to Move  •  Space / E / Click Bellows to Compress  •  Esc for Menu', width / 2, 16);
 
     ctx.textBaseline = 'bottom';
-    if (state.levelComplete) {
+    const tutorialBellows = state.bellows[0];
+    const aligned = tutorialBellows ? tutorialBellows.alignedPulses : 0;
+    const targetPulses = 3;
+
+    if (state.levelComplete && aligned >= targetPulses) {
       ctx.fillStyle = '#3fb950';
       ctx.font = '700 15px system-ui, sans-serif';
-      ctx.fillText('Level 1 Complete! Target Forge Heat Reached.', width / 2, height - 18);
+      ctx.fillText('Level 1 Complete! Alignment & Forge Heat Mastered.', width / 2, height - 18);
     } else if (state.level === 1) {
-      ctx.fillStyle = 'rgba(139, 148, 158, 0.9)';
+      ctx.fillStyle = 'rgba(139, 148, 158, 0.95)';
       ctx.font = '600 13px system-ui, sans-serif';
-      ctx.fillText('Level 1 Tutorial: Compress the bellows to heat Hearth Alpha to 650°C', width / 2, height - 18);
+      ctx.fillText(
+        `Tutorial Challenge: Stand in ring, set LVL 2 (MED) & pulse (${Math.min(aligned, targetPulses)}/${targetPulses}) • Heat to ${state.targetHeat}°C`,
+        width / 2,
+        height - 18
+      );
     }
   }
 }

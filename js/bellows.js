@@ -24,8 +24,10 @@ export class BellowsAssembly {
     this.compression = 0; // 0 (expanded) to 1 (fully compressed)
     this.targetCompression = 0;
     this.pressureIndex = 1; // Default: MED (index 1)
+    this.targetLevel = 2; // Target pressure level for alignment challenge
     this.bladderPressure = 0; // 0 to 1
     this.surge = 0; // Visual pulse emitted on release
+    this.alignedPulses = 0;
     this.interactRadius = 72;
     this.isPlayerNear = false;
   }
@@ -93,6 +95,9 @@ export class BellowsAssembly {
       // Discharge bladder pressure on release
       if (prevCompression > 0.2 && this.bladderPressure > 0.15) {
         this.surge = Math.max(this.surge, this.bladderPressure);
+        if (preset.level === this.targetLevel && this.bladderPressure >= preset.maxPressure * 0.7) {
+          this.alignedPulses += 1;
+        }
       }
       this.bladderPressure = Math.max(0, this.bladderPressure - dt * 1.8);
     }
@@ -111,6 +116,15 @@ export class BellowsAssembly {
     const bottomY = this.y + currentH / 2;
 
     ctx.save();
+
+    // Operator alignment pad around the bellows
+    ctx.strokeStyle = this.isPlayerNear ? 'rgba(63, 185, 80, 0.7)' : 'rgba(88, 166, 255, 0.25)';
+    ctx.lineWidth = 2;
+    ctx.setLineDash([6, 6]);
+    ctx.beginPath();
+    ctx.arc(this.x, this.y, this.interactRadius, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
 
     // Surge ring on release
     if (this.surge > 0.01) {
