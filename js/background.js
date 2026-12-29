@@ -178,6 +178,32 @@ export function renderSubstationBackground(ctx, width, height, elapsed, level = 
     drawHazardStrip(ctx, dividerX, 0, 12, height);
   }
 
+  // Level 3: Complicated branching manifold conduits
+  if (level >= 3) {
+    const midX = width / 2;
+    const midY = height / 2;
+    drawPlasmaConduit(
+      ctx,
+      [
+        { x: leftWallX, y: height * 0.25 },
+        { x: trenchX + trenchW * 0.3, y: height * 0.25 },
+        { x: midX, y: midY },
+      ],
+      elapsed,
+      8
+    );
+    drawPlasmaConduit(
+      ctx,
+      [
+        { x: rightWallX, y: height * 0.75 },
+        { x: trenchX + trenchW * 0.7, y: height * 0.75 },
+        { x: midX, y: midY },
+      ],
+      elapsed,
+      28
+    );
+  }
+
   // Forge areas positioned along the upper and lower trench bays
   const forgeW = Math.min(130, trenchW * 0.28);
   const forgeH = 74;

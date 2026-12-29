@@ -231,6 +231,14 @@ export function createBellowsAssemblies(width, height, level = 1) {
     ];
   }
 
+  if (level >= 3) {
+    return [
+      new BellowsAssembly(trenchX + trenchW * 0.22, height * 0.42, 'Lane A Bellows'),
+      new BellowsAssembly(trenchX + trenchW * 0.78, height * 0.58, 'Lane B Bellows'),
+      new BellowsAssembly(trenchX + trenchW * 0.5, height * 0.76, 'Core Bellows'),
+    ];
+  }
+
   return [
     new BellowsAssembly(trenchX + trenchW * 0.25, height * 0.52, 'Lane A Bellows'),
     new BellowsAssembly(trenchX + trenchW * 0.75, height * 0.52, 'Lane B Bellows'),

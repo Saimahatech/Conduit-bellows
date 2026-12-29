@@ -72,10 +72,10 @@ function setScreen(screen) {
  */
 function startLevel(level) {
   state.level = level;
-  state.targetHeat = level === 1 ? 650 : 850;
+  state.targetHeat = level === 1 ? 650 : level === 2 ? 850 : 900;
   state.stability = 100;
   state.maintenanceTime = 0;
-  state.maintenanceGoal = level === 1 ? 10 : 15;
+  state.maintenanceGoal = level === 1 ? 10 : level === 2 ? 15 : 20;
   state.levelComplete = false;
   state.player = new Player(state.width / 2, state.height / 2);
   state.bellows = createBellowsAssemblies(state.width, state.height, level);
@@ -175,8 +175,13 @@ function updateTemperatureHud(dt) {
     completeTitle.textContent = `Level ${state.level} Complete!`;
     completeSummary.textContent = state.level === 1
       ? `Aligned Pulses: ${aligned} • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`
-      : `Dual Lanes Stabilized • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`;
-    btnNextLevel.classList.toggle('hidden', state.level >= 2);
+      : `All Hearths Stabilized • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`;
+    if (state.level < 3) {
+      btnNextLevel.textContent = `Continue to Level ${state.level + 1}`;
+      btnNextLevel.classList.remove('hidden');
+    } else {
+      btnNextLevel.classList.add('hidden');
+    }
     setScreen('level-complete');
   }
 }
@@ -237,7 +242,9 @@ function render() {
       ctx.font = '600 13px system-ui, sans-serif';
       const prefix = state.level === 1
         ? `Aligned: ${Math.min(aligned, targetPulses)}/${targetPulses} • `
-        : `Level ${state.level} Dual Lanes (A: 650–800°C / B: 750–920°C) • `;
+        : state.level === 2
+          ? `Level 2 Dual Lanes (A: 650–800°C / B: 750–920°C) • `
+          : `Level 3 Tri-Hearth Network • `;
       const holdLabel = state.level === 1 ? 'Hold 600–750°C' : 'Sync Hold';
       ctx.fillText(
         `${prefix}Stability: ${Math.round(state.stability)}% • ${holdLabel}: ${state.maintenanceTime.toFixed(1)}/${state.maintenanceGoal}s`,
