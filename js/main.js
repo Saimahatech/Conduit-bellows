@@ -37,7 +37,9 @@ const state = {
   player: null,
   bellows: [],
   hearths: [],
-  targetHeat: 850,
+  level: 1,
+  targetHeat: 650,
+  levelComplete: false,
 };
 
 /**
@@ -101,6 +103,10 @@ function updateTemperatureHud() {
   hudTargetHeat.textContent = `${state.targetHeat}°C`;
   hudProgressPct.textContent = `${Math.round(progress)}%`;
   hudProgressFill.style.width = `${progress}%`;
+
+  if (avgTemp >= state.targetHeat) {
+    state.levelComplete = true;
+  }
 }
 
 /**
@@ -139,6 +145,17 @@ function render() {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillText('WASD / Click to Move  •  Space / E / Click Bellows to Compress  •  Esc for Menu', width / 2, 16);
+
+    ctx.textBaseline = 'bottom';
+    if (state.levelComplete) {
+      ctx.fillStyle = '#3fb950';
+      ctx.font = '700 15px system-ui, sans-serif';
+      ctx.fillText('Level 1 Complete! Target Forge Heat Reached.', width / 2, height - 18);
+    } else if (state.level === 1) {
+      ctx.fillStyle = 'rgba(139, 148, 158, 0.9)';
+      ctx.font = '600 13px system-ui, sans-serif';
+      ctx.fillText('Level 1 Tutorial: Compress the bellows to heat Hearth Alpha to 650°C', width / 2, height - 18);
+    }
   }
 }
 
@@ -245,8 +262,8 @@ function setupInput() {
 function init() {
   resizeCanvas();
   state.player = new Player(state.width / 2, state.height / 2);
-  state.bellows = createBellowsAssemblies(state.width, state.height);
-  state.hearths = createHearths(state.width, state.height);
+  state.bellows = createBellowsAssemblies(state.width, state.height, state.level);
+  state.hearths = createHearths(state.width, state.height, state.level);
   window.addEventListener('resize', resizeCanvas);
   setupMenu();
   setupInput();

@@ -200,15 +200,22 @@ export class BellowsAssembly {
 }
 
 /**
- * Create the default bellows assemblies for the substation trench.
+ * Create the bellows assemblies for the substation trench.
  * @param {number} width
  * @param {number} height
+ * @param {number} level
  * @returns {BellowsAssembly[]}
  */
-export function createBellowsAssemblies(width, height) {
+export function createBellowsAssemblies(width, height, level = 1) {
   const trenchMargin = Math.min(width * 0.12, 110);
   const trenchX = trenchMargin;
   const trenchW = Math.max(width - trenchMargin * 2, 120);
+
+  if (level === 1) {
+    return [
+      new BellowsAssembly(trenchX + trenchW * 0.35, height * 0.5, 'Tutorial Bellows'),
+    ];
+  }
 
   return [
     new BellowsAssembly(trenchX + 70, height * 0.42, 'Bellows Alpha'),

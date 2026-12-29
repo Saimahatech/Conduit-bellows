@@ -164,9 +164,10 @@ export class Hearth {
  * Create the linked hearths matching the forge areas in background.js.
  * @param {number} width
  * @param {number} height
+ * @param {number} level
  * @returns {Hearth[]}
  */
-export function createHearths(width, height) {
+export function createHearths(width, height, level = 1) {
   const trenchMargin = Math.min(width * 0.12, 110);
   const trenchX = trenchMargin;
   const trenchW = Math.max(width - trenchMargin * 2, 120);
@@ -175,6 +176,12 @@ export function createHearths(width, height) {
   const forgeH = 74;
   const leftForgeX = trenchX + 28;
   const rightForgeX = trenchX + trenchW - forgeW - 28;
+
+  if (level === 1) {
+    return [
+      new Hearth(leftForgeX + forgeW / 2, 28 + forgeH / 2, forgeW, forgeH, 'Hearth Alpha'),
+    ];
+  }
 
   return [
     new Hearth(leftForgeX + forgeW / 2, 28 + forgeH / 2, forgeW, forgeH, 'Hearth Alpha'),
