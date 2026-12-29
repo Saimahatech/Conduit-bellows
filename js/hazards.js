@@ -6,6 +6,7 @@ export class VoltageSurgeManager {
   constructor() {
     this.timer = 4.0; // Time until next surge
     this.activeSurge = null; // { x, y, w, h, phase: 'warning' | 'active', elapsed, duration }
+    this.drone = { x: 0, y: 0, vx: 130, radius: 16, initialized: false };
   }
 
   /**
@@ -24,6 +25,26 @@ export class VoltageSurgeManager {
     }
 
     let shockingPlayer = false;
+
+    // Level 3 moving obstacle (patrol drone)
+    if (level >= 3) {
+      const trenchMargin = Math.min(width * 0.12, 110);
+      const minX = trenchMargin + this.drone.radius + 10;
+      const maxX = width - trenchMargin - this.drone.radius - 10;
+      if (!this.drone.initialized) {
+        this.drone.x = width / 2;
+        this.drone.y = height * 0.34;
+        this.drone.initialized = true;
+      }
+      this.drone.x += this.drone.vx * dt;
+      if (this.drone.x <= minX || this.drone.x >= maxX) {
+        this.drone.vx *= -1;
+        this.drone.x = Math.max(minX, Math.min(maxX, this.drone.x));
+      }
+      if (player && Math.hypot(player.x - this.drone.x, player.y - this.drone.y) < player.radius + this.drone.radius) {
+        shockingPlayer = true;
+      }
+    }
 
     if (!this.activeSurge) {
       this.timer -= dt;
@@ -75,10 +96,28 @@ export class VoltageSurgeManager {
   }
 
   /**
-   * Render warning animations and active electrical hazard arcs.
+   * Render warning animations, active electrical hazard arcs, and moving obstacles.
    * @param {CanvasRenderingContext2D} ctx
+   * @param {number} level
    */
-  render(ctx) {
+  render(ctx, level = 1) {
+    if (level >= 3 && this.drone.initialized) {
+      ctx.save();
+      ctx.fillStyle = '#30363d';
+      ctx.strokeStyle = '#f85149';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(this.drone.x, this.drone.y, this.drone.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#ffa657';
+      ctx.beginPath();
+      ctx.arc(this.drone.x, this.drone.y, 5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+
     const s = this.activeSurge;
     if (!s) return;
 

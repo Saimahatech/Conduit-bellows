@@ -217,7 +217,7 @@ function render() {
     assembly.render(ctx);
   }
 
-  state.hazards.render(ctx);
+  state.hazards.render(ctx, state.level);
 
   if (state.player) {
     state.player.render(ctx, elapsed);
