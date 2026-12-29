@@ -18,7 +18,9 @@ export class Hearth {
     this.label = label;
     this.minTemp = 200;
     this.maxTemp = 1200;
+    this.ambientTemp = 220;
     this.temperature = 320;
+    this.airflow = 0; // L/s
     this.particles = [];
   }
 
@@ -30,23 +32,32 @@ export class Hearth {
   }
 
   /**
-   * Update hearth temperature from linked bellows and animate ember particles.
+   * Update hearth temperature from linked bellows pressure & airflow, and animate ember particles.
    * @param {number} dt
    * @param {import('./bellows.js').BellowsAssembly | null} linkedBellows
    */
   update(dt, linkedBellows) {
-    // Heat up when linked bellows surges or compresses
+    let pressure = 0;
+    let targetAirflow = 0;
+
     if (linkedBellows) {
-      if (linkedBellows.surge > 0.05) {
-        this.temperature += linkedBellows.surge * 320 * dt;
-      }
-      if (linkedBellows.bladderPressure > 0.1) {
-        this.temperature += linkedBellows.bladderPressure * 45 * dt;
-      }
+      pressure = linkedBellows.bladderPressure;
+      // Airflow is driven by active compression pumping and high-velocity surge discharge
+      const pumpFlow = linkedBellows.compression * 35;
+      const surgeFlow = linkedBellows.surge * 110;
+      targetAirflow = pumpFlow + surgeFlow;
     }
 
-    // Gradual cooling toward ambient baseline
-    this.temperature -= 38 * dt;
+    // Smooth airflow response
+    this.airflow += (targetAirflow - this.airflow) * Math.min(1, 8 * dt);
+
+    // Forge temperature calculation:
+    // Heat input scales with airflow and bellows pressure; cooling follows Newton's law of cooling
+    const normalizedFlow = this.airflow / 100;
+    const heatInput = normalizedFlow * (180 + pressure * 420);
+    const coolingLoss = 0.22 * (this.temperature - this.ambientTemp);
+
+    this.temperature += (heatInput - coolingLoss) * dt;
     this.temperature = Math.max(this.minTemp, Math.min(this.maxTemp, this.temperature));
 
     // Spawn rising ember particles based on heat
@@ -140,6 +151,10 @@ export class Hearth {
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
     ctx.fillText(`${this.label}: ${Math.round(this.temperature)}°C`, this.x, barY + barH + 4);
+
+    ctx.fillStyle = '#8b949e';
+    ctx.font = '600 10px system-ui, sans-serif';
+    ctx.fillText(`Airflow: ${Math.round(this.airflow)} L/s`, this.x, barY + barH + 18);
 
     ctx.restore();
   }
