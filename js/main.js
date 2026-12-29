@@ -51,6 +51,7 @@ const state = {
   pressureBalanced: true,
   maintenanceTime: 0,
   maintenanceGoal: 10,
+  operatingWindow: 45,
   levelComplete: false,
 };
 
@@ -77,6 +78,7 @@ function startLevel(level) {
   state.stability = 100;
   state.maintenanceTime = 0;
   state.maintenanceGoal = level === 1 ? 10 : level === 2 ? 15 : level === 3 ? 20 : 25;
+  state.operatingWindow = 45;
   state.levelComplete = false;
   state.player = new Player(state.width / 2, state.height / 2);
   state.bellows = createBellowsAssemblies(state.width, state.height, level);
@@ -119,7 +121,13 @@ function update(dt) {
   }
   const shocking = state.hazards.update(dt, state.width, state.height, state.player, state.level);
   if (shocking) {
-    state.stability = Math.max(0, state.stability - dt * 25);
+    const shockDrain = state.level >= 4 ? 45 : 25;
+    state.stability = Math.max(0, state.stability - dt * shockDrain);
+  }
+  if (state.level >= 4) {
+    state.operatingWindow = Math.max(0, state.operatingWindow - dt);
+    const phase = Math.floor(state.elapsed / 10) % 3;
+    state.targetHeat = phase === 0 ? 700 : phase === 1 ? 850 : 950;
   }
   updateTemperatureHud(dt);
 }
@@ -264,8 +272,11 @@ function render() {
       const balanceText = state.level >= 2
         ? ` • Pressure: ${state.pressureBalanced ? 'Balanced' : 'IMBALANCED!'}`
         : '';
+      const windowText = state.level >= 4
+        ? ` • Window: ${Math.ceil(state.operatingWindow)}s`
+        : '';
       ctx.fillText(
-        `${prefix}Stability: ${Math.round(state.stability)}%${balanceText} • ${holdLabel}: ${state.maintenanceTime.toFixed(1)}/${state.maintenanceGoal}s`,
+        `${prefix}Stability: ${Math.round(state.stability)}%${balanceText}${windowText} • ${holdLabel}: ${state.maintenanceTime.toFixed(1)}/${state.maintenanceGoal}s`,
         width / 2,
         height - 18
       );
