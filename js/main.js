@@ -5,6 +5,7 @@
 import { renderSubstationBackground } from './background.js';
 import { Player } from './player.js';
 import { createBellowsAssemblies } from './bellows.js';
+import { createHearths } from './hearths.js';
 
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
@@ -29,6 +30,7 @@ const state = {
   pointer: { x: 0, y: 0, down: false },
   player: null,
   bellows: [],
+  hearths: [],
 };
 
 /**
@@ -71,6 +73,9 @@ function update(dt) {
   for (const assembly of state.bellows) {
     assembly.update(dt, state.player, state.keys, state.pointer);
   }
+  for (let i = 0; i < state.hearths.length; i++) {
+    state.hearths[i].update(dt, state.bellows[i] || null);
+  }
 }
 
 /**
@@ -81,6 +86,10 @@ function render() {
 
   ctx.clearRect(0, 0, width, height);
   renderSubstationBackground(ctx, width, height, elapsed);
+
+  for (let i = 0; i < state.hearths.length; i++) {
+    state.hearths[i].render(ctx, state.bellows[i] || null);
+  }
 
   for (const assembly of state.bellows) {
     assembly.render(ctx);
@@ -212,6 +221,7 @@ function init() {
   resizeCanvas();
   state.player = new Player(state.width / 2, state.height / 2);
   state.bellows = createBellowsAssemblies(state.width, state.height);
+  state.hearths = createHearths(state.width, state.height);
   window.addEventListener('resize', resizeCanvas);
   setupMenu();
   setupInput();
