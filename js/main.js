@@ -73,10 +73,10 @@ function setScreen(screen) {
  */
 function startLevel(level) {
   state.level = level;
-  state.targetHeat = level === 1 ? 650 : level === 2 ? 850 : 900;
+  state.targetHeat = level === 1 ? 650 : level === 2 ? 850 : level === 3 ? 900 : 950;
   state.stability = 100;
   state.maintenanceTime = 0;
-  state.maintenanceGoal = level === 1 ? 10 : level === 2 ? 15 : 20;
+  state.maintenanceGoal = level === 1 ? 10 : level === 2 ? 15 : level === 3 ? 20 : 25;
   state.levelComplete = false;
   state.player = new Player(state.width / 2, state.height / 2);
   state.bellows = createBellowsAssemblies(state.width, state.height, level);
@@ -189,7 +189,7 @@ function updateTemperatureHud(dt) {
     completeSummary.textContent = state.level === 1
       ? `Aligned Pulses: ${aligned} • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`
       : `All Hearths Stabilized • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`;
-    if (state.level < 3) {
+    if (state.level < 4) {
       btnNextLevel.textContent = `Continue to Level ${state.level + 1}`;
       btnNextLevel.classList.remove('hidden');
     } else {
@@ -257,7 +257,9 @@ function render() {
         ? `Aligned: ${Math.min(aligned, targetPulses)}/${targetPulses} • `
         : state.level === 2
           ? `Level 2 Dual Lanes (A: 650–800°C / B: 750–920°C) • `
-          : `Level 3 Tri-Hearth Network • `;
+          : state.level === 3
+            ? `Level 3 Tri-Hearth Network • `
+            : `Level 4 Multi-Zone Substation • `;
       const holdLabel = state.level === 1 ? 'Hold 600–750°C' : 'Sync Hold';
       const balanceText = state.level >= 2
         ? ` • Pressure: ${state.pressureBalanced ? 'Balanced' : 'IMBALANCED!'}`

@@ -204,6 +204,31 @@ export function renderSubstationBackground(ctx, width, height, elapsed, level = 
     );
   }
 
+  // Level 4: Advanced substation layout with branching conduits & pressure zones
+  if (level >= 4) {
+    const zoneYs = [height * 0.25, height * 0.75];
+    for (const zy of zoneYs) {
+      drawPlasmaConduit(
+        ctx,
+        [
+          { x: trenchX, y: zy },
+          { x: trenchX + trenchW, y: zy },
+        ],
+        elapsed,
+        14
+      );
+    }
+
+    ctx.save();
+    ctx.fillStyle = 'rgba(88, 166, 255, 0.25)';
+    ctx.font = '700 11px system-ui, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText('PRESSURE ZONE A', trenchX + 12, height * 0.25 - 12);
+    ctx.fillText('PRESSURE ZONE B', trenchX + 12, height * 0.5 - 12);
+    ctx.fillText('PRESSURE ZONE C', trenchX + 12, height * 0.75 - 12);
+    ctx.restore();
+  }
+
   // Forge areas positioned along the upper and lower trench bays
   const forgeW = Math.min(130, trenchW * 0.28);
   const forgeH = 74;
