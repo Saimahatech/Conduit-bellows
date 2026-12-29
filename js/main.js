@@ -6,6 +6,7 @@ import { renderSubstationBackground } from './background.js';
 import { Player } from './player.js';
 import { createBellowsAssemblies } from './bellows.js';
 import { createHearths } from './hearths.js';
+import { renderVisibilityMask } from './visibility.js';
 
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
@@ -180,6 +181,8 @@ function render() {
   if (state.player) {
     state.player.render(ctx, elapsed);
   }
+
+  renderVisibilityMask(ctx, width, height, elapsed, state.player, state.level);
 
   if (state.screen === 'playing') {
     if (state.player && state.player.moveTarget) {
