@@ -237,6 +237,19 @@ function updateTemperatureHud(dt) {
     : state.level >= 4
       ? state.syncPulses >= 3 && allAligned
       : true;
+
+  if (!state.levelComplete && (state.stability <= 0 || (state.level >= 4 && state.operatingWindow <= 0))) {
+    state.levelComplete = true;
+    completeTitle.textContent = 'Substation Offline!';
+    completeSummary.textContent = state.stability <= 0
+      ? `Forge stability collapsed on Level ${state.level}. Total Score: ${state.score}`
+      : `Operating window expired on Level ${state.level}. Total Score: ${state.score}`;
+    btnNextLevel.classList.add('hidden');
+    btnRestartLevel.textContent = `Retry Level ${state.level}`;
+    setScreen('level-complete');
+    return;
+  }
+
   if (!state.levelComplete && state.maintenanceTime >= state.maintenanceGoal && alignmentMet && state.stability > 0) {
     state.levelComplete = true;
     const levelBonus = state.level * 500;
