@@ -186,5 +186,6 @@ export function createHearths(width, height, level = 1) {
   return [
     new Hearth(leftForgeX + forgeW / 2, 28 + forgeH / 2, forgeW, forgeH, 'Hearth Alpha'),
     new Hearth(rightForgeX + forgeW / 2, height - forgeH - 28 + forgeH / 2, forgeW, forgeH, 'Hearth Beta'),
+    new Hearth(width / 2, height / 2, 96, 60, 'Hearth Core'),
   ];
 }

@@ -110,7 +110,8 @@ function update(dt) {
     assembly.update(dt, state.player, state.keys, state.pointer);
   }
   for (let i = 0; i < state.hearths.length; i++) {
-    state.hearths[i].update(dt, state.bellows[i] || null);
+    const linked = state.bellows[i] || state.bellows[0] || null;
+    state.hearths[i].update(dt, linked);
   }
   updateTemperatureHud(dt);
 }
@@ -158,10 +159,11 @@ function render() {
   const { width, height, elapsed } = state;
 
   ctx.clearRect(0, 0, width, height);
-  renderSubstationBackground(ctx, width, height, elapsed);
+  renderSubstationBackground(ctx, width, height, elapsed, state.level);
 
   for (let i = 0; i < state.hearths.length; i++) {
-    state.hearths[i].render(ctx, state.bellows[i] || null);
+    const linked = state.bellows[i] || state.bellows[0] || null;
+    state.hearths[i].render(ctx, linked);
   }
 
   for (const assembly of state.bellows) {
@@ -197,11 +199,14 @@ function render() {
       ctx.fillStyle = '#3fb950';
       ctx.font = '700 15px system-ui, sans-serif';
       ctx.fillText('Level 1 Complete! Alignment, Stability & Temperature Maintenance Mastered.', width / 2, height - 18);
-    } else if (state.level === 1) {
+    } else {
       ctx.fillStyle = 'rgba(139, 148, 158, 0.95)';
       ctx.font = '600 13px system-ui, sans-serif';
+      const prefix = state.level === 1
+        ? `Aligned: ${Math.min(aligned, targetPulses)}/${targetPulses} • `
+        : `Level ${state.level}: Dual Bellows • `;
       ctx.fillText(
-        `Aligned: ${Math.min(aligned, targetPulses)}/${targetPulses} • Stability: ${Math.round(state.stability)}% • Hold 600–750°C: ${state.maintenanceTime.toFixed(1)}/${state.maintenanceGoal}s`,
+        `${prefix}Stability: ${Math.round(state.stability)}% • Hold 600–750°C: ${state.maintenanceTime.toFixed(1)}/${state.maintenanceGoal}s`,
         width / 2,
         height - 18
       );

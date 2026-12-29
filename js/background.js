@@ -116,8 +116,9 @@ function drawPlasmaConduit(ctx, points, elapsed, offset = 0) {
  * @param {number} width
  * @param {number} height
  * @param {number} elapsed
+ * @param {number} level
  */
-export function renderSubstationBackground(ctx, width, height, elapsed) {
+export function renderSubstationBackground(ctx, width, height, elapsed, level = 1) {
   // Base trench floor
   ctx.fillStyle = '#0f131a';
   ctx.fillRect(0, 0, width, height);
@@ -148,6 +149,30 @@ export function renderSubstationBackground(ctx, width, height, elapsed) {
   // Hazard strips bordering the trench
   drawHazardStrip(ctx, trenchX - 12, 0, 12, height);
   drawHazardStrip(ctx, trenchX + trenchW, 0, 12, height);
+
+  // Level 2: Complex cross-trench & central manifold
+  if (level >= 2) {
+    const crossH = 96;
+    const crossY = height / 2 - crossH / 2;
+    ctx.fillStyle = '#131922';
+    ctx.fillRect(0, crossY, width, crossH);
+
+    drawHazardStrip(ctx, 0, crossY - 10, trenchX - 12, 10);
+    drawHazardStrip(ctx, 0, crossY + crossH, trenchX - 12, 10);
+    drawHazardStrip(ctx, trenchX + trenchW + 12, crossY - 10, width - (trenchX + trenchW + 12), 10);
+    drawHazardStrip(ctx, trenchX + trenchW + 12, crossY + crossH, width - (trenchX + trenchW + 12), 10);
+
+    // Cross-trench plasma conduit
+    drawPlasmaConduit(
+      ctx,
+      [
+        { x: 0, y: height / 2 },
+        { x: width, y: height / 2 },
+      ],
+      elapsed,
+      18
+    );
+  }
 
   // Forge areas positioned along the upper and lower trench bays
   const forgeW = Math.min(130, trenchW * 0.28);
