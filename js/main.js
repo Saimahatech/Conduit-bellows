@@ -87,6 +87,13 @@ function startLevel(level) {
   state.player = new Player(state.width / 2, state.height / 2);
   state.bellows = createBellowsAssemblies(state.width, state.height, level);
   state.hearths = createHearths(state.width, state.height, level);
+
+  if (level >= 5 && state.bellows.length >= 3) {
+    state.bellows[0].targetLevel = 1; // LOW
+    state.bellows[1].targetLevel = 2; // MED
+    state.bellows[2].targetLevel = 3; // HIGH
+  }
+
   setScreen('playing');
 }
 
@@ -155,7 +162,16 @@ function updateTemperatureHud(dt) {
   );
 
   hudCurrentHeat.textContent = `${Math.round(avgTemp)}°C`;
-  if (state.level >= 2 && state.hearths.length >= 2) {
+  if (state.level >= 5 && state.hearths.length >= 3) {
+    const tA = state.hearths[0].temperature;
+    const tB = state.hearths[1].temperature;
+    const tC = state.hearths[2].temperature;
+    inStableBand =
+      tA >= 650 && tA <= 800 &&
+      tB >= 750 && tB <= 920 &&
+      tC >= 800 && tC <= 1020;
+    overheat = tA > 950 || tB > 1000 || tC > 1100;
+  } else if (state.level >= 2 && state.hearths.length >= 2) {
     const tA = Math.round(state.hearths[0].temperature);
     const tB = Math.round(state.hearths[1].temperature);
     hudCurrentHeat.textContent = `A:${tA}° B:${tB}°`;
@@ -182,7 +198,16 @@ function updateTemperatureHud(dt) {
   let inStableBand = false;
   let overheat = false;
 
-  if (state.level >= 2 && state.hearths.length >= 2) {
+  if (state.level >= 5 && state.hearths.length >= 3) {
+    const tA = state.hearths[0].temperature;
+    const tB = state.hearths[1].temperature;
+    const tC = state.hearths[2].temperature;
+    inStableBand =
+      tA >= 650 && tA <= 800 &&
+      tB >= 750 && tB <= 920 &&
+      tC >= 800 && tC <= 1020;
+    overheat = tA > 950 || tB > 1000 || tC > 1100;
+  } else if (state.level >= 2 && state.hearths.length >= 2) {
     const tA = state.hearths[0].temperature;
     const tB = state.hearths[1].temperature;
     inStableBand = tA >= 650 && tA <= 800 && tB >= 750 && tB <= 920;
@@ -202,7 +227,14 @@ function updateTemperatureHud(dt) {
   }
 
   const aligned = state.bellows[0] ? state.bellows[0].alignedPulses : 0;
-  const alignmentMet = state.level === 1 ? aligned >= 3 : state.level >= 4 ? state.syncPulses >= 3 : true;
+  const allAligned = state.level >= 5
+    ? state.bellows.every((b) => b.alignedPulses >= 1)
+    : true;
+  const alignmentMet = state.level === 1
+    ? aligned >= 3
+    : state.level >= 4
+      ? state.syncPulses >= 3 && allAligned
+      : true;
   if (!state.levelComplete && state.maintenanceTime >= state.maintenanceGoal && alignmentMet && state.stability > 0) {
     state.levelComplete = true;
     completeTitle.textContent = state.level >= 5 ? 'All 5 Levels Complete!' : `Level ${state.level} Complete!`;
