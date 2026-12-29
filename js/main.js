@@ -20,6 +20,12 @@ const btnExit = document.getElementById('btn-exit');
 const btnBack = document.getElementById('btn-back');
 const btnReturnMenu = document.getElementById('btn-return-menu');
 
+const tempHud = document.getElementById('temp-hud');
+const hudCurrentHeat = document.getElementById('hud-current-heat');
+const hudTargetHeat = document.getElementById('hud-target-heat');
+const hudProgressPct = document.getElementById('hud-progress-pct');
+const hudProgressFill = document.getElementById('hud-progress-fill');
+
 const state = {
   screen: 'menu', // 'menu' | 'instructions' | 'playing' | 'exit'
   width: 0,
@@ -31,6 +37,7 @@ const state = {
   player: null,
   bellows: [],
   hearths: [],
+  targetHeat: 850,
 };
 
 /**
@@ -42,6 +49,7 @@ function setScreen(screen) {
   mainMenu.classList.toggle('hidden', screen !== 'menu');
   instructionsModal.classList.toggle('hidden', screen !== 'instructions');
   exitScreen.classList.toggle('hidden', screen !== 'exit');
+  tempHud.classList.toggle('hidden', screen !== 'playing');
 }
 
 /**
@@ -76,6 +84,23 @@ function update(dt) {
   for (let i = 0; i < state.hearths.length; i++) {
     state.hearths[i].update(dt, state.bellows[i] || null);
   }
+  updateTemperatureHud();
+}
+
+function updateTemperatureHud() {
+  if (!state.hearths.length) return;
+  const avgTemp =
+    state.hearths.reduce((sum, h) => sum + h.temperature, 0) / state.hearths.length;
+  const minTemp = state.hearths[0].minTemp;
+  const progress = Math.max(
+    0,
+    Math.min(100, ((avgTemp - minTemp) / (state.targetHeat - minTemp)) * 100)
+  );
+
+  hudCurrentHeat.textContent = `${Math.round(avgTemp)}°C`;
+  hudTargetHeat.textContent = `${state.targetHeat}°C`;
+  hudProgressPct.textContent = `${Math.round(progress)}%`;
+  hudProgressFill.style.width = `${progress}%`;
 }
 
 /**

@@ -10,6 +10,26 @@
   <main class="game-container">
     <canvas id="game-canvas" aria-label="Game Canvas"></canvas>
 
+    <aside id="temp-hud" class="temp-hud hidden" aria-label="Temperature HUD">
+      <div class="hud-header">
+        <span class="hud-title">Forge Heat</span>
+        <span id="hud-progress-pct" class="hud-pct">0%</span>
+      </div>
+      <div class="hud-metrics">
+        <div>
+          <span class="hud-label">Current</span>
+          <span id="hud-current-heat" class="hud-value">320°C</span>
+        </div>
+        <div>
+          <span class="hud-label">Target</span>
+          <span id="hud-target-heat" class="hud-value hud-value--target">850°C</span>
+        </div>
+      </div>
+      <div class="hud-bar-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <div id="hud-progress-fill" class="hud-bar-fill"></div>
+      </div>
+    </aside>
+
     <div id="main-menu" class="menu-overlay" role="dialog" aria-labelledby="game-title">
       <div class="menu-card">
         <h1 id="game-title" class="game-title">Conduit Bellows</h1>
