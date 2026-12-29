@@ -76,11 +76,11 @@ function setScreen(screen) {
  */
 function startLevel(level) {
   state.level = level;
-  state.targetHeat = level === 1 ? 650 : level === 2 ? 850 : level === 3 ? 900 : 950;
+  state.targetHeat = level === 1 ? 650 : level === 2 ? 850 : level === 3 ? 900 : level === 4 ? 950 : 1000;
   state.stability = 100;
   state.maintenanceTime = 0;
-  state.maintenanceGoal = level === 1 ? 10 : level === 2 ? 15 : level === 3 ? 20 : 25;
-  state.operatingWindow = 45;
+  state.maintenanceGoal = level === 1 ? 10 : level === 2 ? 15 : level === 3 ? 20 : level === 4 ? 25 : 30;
+  state.operatingWindow = level >= 5 ? 50 : 45;
   state.syncPulses = 0;
   state.syncCooldown = 0;
   state.levelComplete = false;
@@ -205,13 +205,13 @@ function updateTemperatureHud(dt) {
   const alignmentMet = state.level === 1 ? aligned >= 3 : state.level >= 4 ? state.syncPulses >= 3 : true;
   if (!state.levelComplete && state.maintenanceTime >= state.maintenanceGoal && alignmentMet && state.stability > 0) {
     state.levelComplete = true;
-    completeTitle.textContent = state.level >= 4 ? 'All 4 Levels Complete!' : `Level ${state.level} Complete!`;
+    completeTitle.textContent = state.level >= 5 ? 'All 5 Levels Complete!' : `Level ${state.level} Complete!`;
     completeSummary.textContent = state.level === 1
       ? `Aligned Pulses: ${aligned} • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`
       : state.level >= 4
         ? `Sync Pulses: ${state.syncPulses} • Stability: ${Math.round(state.stability)}% • Window Left: ${Math.ceil(state.operatingWindow)}s`
         : `All Hearths Stabilized • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`;
-    if (state.level < 4) {
+    if (state.level < 5) {
       btnNextLevel.textContent = `Continue to Level ${state.level + 1}`;
       btnNextLevel.classList.remove('hidden');
     } else {
@@ -281,7 +281,9 @@ function render() {
           ? `Level 2 Dual Lanes (A: 650–800°C / B: 750–920°C) • `
           : state.level === 3
             ? `Level 3 Tri-Hearth Network • `
-            : `Level 4 Multi-Zone Substation • `;
+            : state.level === 4
+              ? `Level 4 Multi-Zone Substation • `
+              : `Level 5 Final Substation • `;
       const holdLabel = state.level === 1 ? 'Hold 600–750°C' : 'Sync Hold';
       const balanceText = state.level >= 2
         ? ` • Pressure: ${state.pressureBalanced ? 'Balanced' : 'IMBALANCED!'}`

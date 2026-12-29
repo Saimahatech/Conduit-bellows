@@ -229,6 +229,20 @@ export function renderSubstationBackground(ctx, width, height, elapsed, level = 
     ctx.restore();
   }
 
+  // Level 5: Interconnected forge chambers ring
+  if (level >= 5) {
+    drawPlasmaConduit(
+      ctx,
+      [
+        { x: leftForgeX + forgeW / 2, y: 28 + forgeH },
+        { x: width / 2, y: height / 2 },
+        { x: rightForgeX + forgeW / 2, y: height - forgeH - 28 },
+      ],
+      elapsed,
+      4
+    );
+  }
+
   // Forge areas positioned along the upper and lower trench bays
   const forgeW = Math.min(130, trenchW * 0.28);
   const forgeH = 74;
