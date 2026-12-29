@@ -7,6 +7,7 @@ import { Player } from './player.js';
 import { createBellowsAssemblies } from './bellows.js';
 import { createHearths } from './hearths.js';
 import { renderVisibilityMask } from './visibility.js';
+import { VoltageSurgeManager } from './hazards.js';
 
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
@@ -43,6 +44,7 @@ const state = {
   player: null,
   bellows: [],
   hearths: [],
+  hazards: new VoltageSurgeManager(),
   level: 1,
   targetHeat: 650,
   stability: 100,
@@ -114,6 +116,10 @@ function update(dt) {
     const linked = state.bellows[i] || state.bellows[0] || null;
     state.hearths[i].update(dt, linked);
   }
+  const shocking = state.hazards.update(dt, state.width, state.height, state.player, state.level);
+  if (shocking) {
+    state.stability = Math.max(0, state.stability - dt * 25);
+  }
   updateTemperatureHud(dt);
 }
 
@@ -177,6 +183,8 @@ function render() {
   for (const assembly of state.bellows) {
     assembly.render(ctx);
   }
+
+  state.hazards.render(ctx);
 
   if (state.player) {
     state.player.render(ctx, elapsed);
