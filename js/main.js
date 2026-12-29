@@ -48,6 +48,7 @@ const state = {
   level: 1,
   targetHeat: 650,
   stability: 100,
+  pressureBalanced: true,
   maintenanceTime: 0,
   maintenanceGoal: 10,
   levelComplete: false,
@@ -144,6 +145,18 @@ function updateTemperatureHud(dt) {
   }
   hudProgressPct.textContent = `${Math.round(progress)}%`;
   hudProgressFill.style.width = `${progress}%`;
+
+  // Pressure balancing across multiple lanes (Level 2+)
+  if (state.level >= 2 && state.bellows.length >= 2) {
+    const pressures = state.bellows.map((b) => b.bladderPressure);
+    const imbalance = Math.max(...pressures) - Math.min(...pressures);
+    state.pressureBalanced = imbalance <= 0.45;
+    if (!state.pressureBalanced) {
+      state.stability = Math.max(0, state.stability - dt * 6);
+    }
+  } else {
+    state.pressureBalanced = true;
+  }
 
   // Forge stability & simultaneous temperature maintenance
   let inStableBand = false;
@@ -246,8 +259,11 @@ function render() {
           ? `Level 2 Dual Lanes (A: 650–800°C / B: 750–920°C) • `
           : `Level 3 Tri-Hearth Network • `;
       const holdLabel = state.level === 1 ? 'Hold 600–750°C' : 'Sync Hold';
+      const balanceText = state.level >= 2
+        ? ` • Pressure: ${state.pressureBalanced ? 'Balanced' : 'IMBALANCED!'}`
+        : '';
       ctx.fillText(
-        `${prefix}Stability: ${Math.round(state.stability)}% • ${holdLabel}: ${state.maintenanceTime.toFixed(1)}/${state.maintenanceGoal}s`,
+        `${prefix}Stability: ${Math.round(state.stability)}%${balanceText} • ${holdLabel}: ${state.maintenanceTime.toFixed(1)}/${state.maintenanceGoal}s`,
         width / 2,
         height - 18
       );
