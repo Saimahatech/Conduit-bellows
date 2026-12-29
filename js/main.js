@@ -4,6 +4,7 @@
 
 import { renderSubstationBackground } from './background.js';
 import { Player } from './player.js';
+import { createBellowsAssemblies } from './bellows.js';
 
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
@@ -27,6 +28,7 @@ const state = {
   keys: new Set(),
   pointer: { x: 0, y: 0, down: false },
   player: null,
+  bellows: [],
 };
 
 /**
@@ -66,6 +68,9 @@ function update(dt) {
   }
   state.elapsed += dt;
   state.player.update(dt, state.keys, state.width, state.height);
+  for (const assembly of state.bellows) {
+    assembly.update(dt, state.player, state.keys, state.pointer);
+  }
 }
 
 /**
@@ -76,6 +81,10 @@ function render() {
 
   ctx.clearRect(0, 0, width, height);
   renderSubstationBackground(ctx, width, height, elapsed);
+
+  for (const assembly of state.bellows) {
+    assembly.render(ctx);
+  }
 
   if (state.player) {
     state.player.render(ctx, elapsed);
@@ -148,6 +157,7 @@ function setupInput() {
 function init() {
   resizeCanvas();
   state.player = new Player(state.width / 2, state.height / 2);
+  state.bellows = createBellowsAssemblies(state.width, state.height);
   window.addEventListener('resize', resizeCanvas);
   setupMenu();
   setupInput();
