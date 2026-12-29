@@ -39,6 +39,9 @@ const state = {
   hearths: [],
   level: 1,
   targetHeat: 650,
+  stability: 100,
+  maintenanceTime: 0,
+  maintenanceGoal: 10,
   levelComplete: false,
 };
 
@@ -86,10 +89,10 @@ function update(dt) {
   for (let i = 0; i < state.hearths.length; i++) {
     state.hearths[i].update(dt, state.bellows[i] || null);
   }
-  updateTemperatureHud();
+  updateTemperatureHud(dt);
 }
 
-function updateTemperatureHud() {
+function updateTemperatureHud(dt) {
   if (!state.hearths.length) return;
   const avgTemp =
     state.hearths.reduce((sum, h) => sum + h.temperature, 0) / state.hearths.length;
@@ -104,7 +107,19 @@ function updateTemperatureHud() {
   hudProgressPct.textContent = `${Math.round(progress)}%`;
   hudProgressFill.style.width = `${progress}%`;
 
-  if (avgTemp >= state.targetHeat) {
+  // Forge stability & temperature maintenance (target band: 600°C - 750°C)
+  const inStableBand = avgTemp >= 600 && avgTemp <= 750;
+  if (inStableBand) {
+    state.stability = Math.min(100, state.stability + dt * 8);
+    state.maintenanceTime = Math.min(state.maintenanceGoal, state.maintenanceTime + dt);
+  } else if (avgTemp > 850) {
+    state.stability = Math.max(0, state.stability - dt * 12);
+  } else {
+    state.stability = Math.max(0, state.stability - dt * 2);
+  }
+
+  const aligned = state.bellows[0] ? state.bellows[0].alignedPulses : 0;
+  if (state.maintenanceTime >= state.maintenanceGoal && aligned >= 3 && state.stability > 0) {
     state.levelComplete = true;
   }
 }
@@ -151,15 +166,15 @@ function render() {
     const aligned = tutorialBellows ? tutorialBellows.alignedPulses : 0;
     const targetPulses = 3;
 
-    if (state.levelComplete && aligned >= targetPulses) {
+    if (state.levelComplete) {
       ctx.fillStyle = '#3fb950';
       ctx.font = '700 15px system-ui, sans-serif';
-      ctx.fillText('Level 1 Complete! Alignment & Forge Heat Mastered.', width / 2, height - 18);
+      ctx.fillText('Level 1 Complete! Alignment, Stability & Temperature Maintenance Mastered.', width / 2, height - 18);
     } else if (state.level === 1) {
       ctx.fillStyle = 'rgba(139, 148, 158, 0.95)';
       ctx.font = '600 13px system-ui, sans-serif';
       ctx.fillText(
-        `Tutorial Challenge: Stand in ring, set LVL 2 (MED) & pulse (${Math.min(aligned, targetPulses)}/${targetPulses}) • Heat to ${state.targetHeat}°C`,
+        `Aligned: ${Math.min(aligned, targetPulses)}/${targetPulses} • Stability: ${Math.round(state.stability)}% • Hold 600–750°C: ${state.maintenanceTime.toFixed(1)}/${state.maintenanceGoal}s`,
         width / 2,
         height - 18
       );
