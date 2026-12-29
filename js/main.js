@@ -19,6 +19,11 @@ const btnInstructions = document.getElementById('btn-instructions');
 const btnExit = document.getElementById('btn-exit');
 const btnBack = document.getElementById('btn-back');
 const btnReturnMenu = document.getElementById('btn-return-menu');
+const levelCompleteModal = document.getElementById('level-complete-modal');
+const completeTitle = document.getElementById('complete-title');
+const completeSummary = document.getElementById('complete-summary');
+const btnNextLevel = document.getElementById('btn-next-level');
+const btnCompleteMenu = document.getElementById('btn-complete-menu');
 
 const tempHud = document.getElementById('temp-hud');
 const hudCurrentHeat = document.getElementById('hud-current-heat');
@@ -54,7 +59,25 @@ function setScreen(screen) {
   mainMenu.classList.toggle('hidden', screen !== 'menu');
   instructionsModal.classList.toggle('hidden', screen !== 'instructions');
   exitScreen.classList.toggle('hidden', screen !== 'exit');
+  levelCompleteModal.classList.toggle('hidden', screen !== 'level-complete');
   tempHud.classList.toggle('hidden', screen !== 'playing');
+}
+
+/**
+ * Initialize or advance to a specific level.
+ * @param {number} level
+ */
+function startLevel(level) {
+  state.level = level;
+  state.targetHeat = level === 1 ? 650 : 850;
+  state.stability = 100;
+  state.maintenanceTime = 0;
+  state.maintenanceGoal = level === 1 ? 10 : 15;
+  state.levelComplete = false;
+  state.player = new Player(state.width / 2, state.height / 2);
+  state.bellows = createBellowsAssemblies(state.width, state.height, level);
+  state.hearths = createHearths(state.width, state.height, level);
+  setScreen('playing');
 }
 
 /**
@@ -119,8 +142,12 @@ function updateTemperatureHud(dt) {
   }
 
   const aligned = state.bellows[0] ? state.bellows[0].alignedPulses : 0;
-  if (state.maintenanceTime >= state.maintenanceGoal && aligned >= 3 && state.stability > 0) {
+  if (!state.levelComplete && state.maintenanceTime >= state.maintenanceGoal && aligned >= 3 && state.stability > 0) {
     state.levelComplete = true;
+    completeTitle.textContent = `Level ${state.level} Complete!`;
+    completeSummary.textContent = `Aligned Pulses: ${aligned} • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`;
+    btnNextLevel.classList.toggle('hidden', state.level >= 2);
+    setScreen('level-complete');
   }
 }
 
@@ -201,7 +228,7 @@ function gameLoop(timestamp) {
 }
 
 function setupMenu() {
-  btnPlay.addEventListener('click', () => setScreen('playing'));
+  btnPlay.addEventListener('click', () => startLevel(1));
   btnInstructions.addEventListener('click', () => setScreen('instructions'));
   btnBack.addEventListener('click', () => setScreen('menu'));
   btnExit.addEventListener('click', () => {
@@ -209,6 +236,8 @@ function setupMenu() {
     setScreen('exit');
   });
   btnReturnMenu.addEventListener('click', () => setScreen('menu'));
+  btnNextLevel.addEventListener('click', () => startLevel(state.level + 1));
+  btnCompleteMenu.addEventListener('click', () => setScreen('menu'));
 }
 
 function setupInput() {
