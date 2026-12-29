@@ -2,6 +2,8 @@
  * Main entry point for the Canvas game environment.
  */
 
+import { renderSubstationBackground } from './background.js';
+
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 
@@ -67,31 +69,17 @@ function update(dt) {
  * Render the current frame.
  */
 function render() {
-  const { width, height } = state;
+  const { width, height, elapsed } = state;
 
   ctx.clearRect(0, 0, width, height);
-
-  // Subtle background grid
-  const gridSize = 40;
-  ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
-  ctx.lineWidth = 1;
-  ctx.beginPath();
-  for (let x = 0; x <= width; x += gridSize) {
-    ctx.moveTo(x, 0);
-    ctx.lineTo(x, height);
-  }
-  for (let y = 0; y <= height; y += gridSize) {
-    ctx.moveTo(0, y);
-    ctx.lineTo(width, y);
-  }
-  ctx.stroke();
+  renderSubstationBackground(ctx, width, height, elapsed);
 
   if (state.screen === 'playing') {
-    ctx.fillStyle = '#58a6ff';
-    ctx.font = '600 18px system-ui, sans-serif';
+    ctx.fillStyle = 'rgba(230, 237, 243, 0.75)';
+    ctx.font = '600 14px system-ui, sans-serif';
     ctx.textAlign = 'center';
-    ctx.textBaseline = 'middle';
-    ctx.fillText('Game Running — Press Esc for Menu', width / 2, height / 2);
+    ctx.textBaseline = 'top';
+    ctx.fillText('Press Esc for Menu', width / 2, 16);
   }
 }
 
