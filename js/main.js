@@ -145,22 +145,37 @@ function updateTemperatureHud(dt) {
   hudProgressPct.textContent = `${Math.round(progress)}%`;
   hudProgressFill.style.width = `${progress}%`;
 
-  // Forge stability & temperature maintenance (target band: 600°C - 750°C)
-  const inStableBand = avgTemp >= 600 && avgTemp <= 750;
+  // Forge stability & simultaneous temperature maintenance
+  let inStableBand = false;
+  let overheat = false;
+
+  if (state.level >= 2 && state.hearths.length >= 2) {
+    const tA = state.hearths[0].temperature;
+    const tB = state.hearths[1].temperature;
+    inStableBand = tA >= 650 && tA <= 800 && tB >= 750 && tB <= 920;
+    overheat = tA > 950 || tB > 1000;
+  } else {
+    inStableBand = avgTemp >= 600 && avgTemp <= 750;
+    overheat = avgTemp > 850;
+  }
+
   if (inStableBand) {
     state.stability = Math.min(100, state.stability + dt * 8);
     state.maintenanceTime = Math.min(state.maintenanceGoal, state.maintenanceTime + dt);
-  } else if (avgTemp > 850) {
-    state.stability = Math.max(0, state.stability - dt * 12);
+  } else if (overheat) {
+    state.stability = Math.max(0, state.stability - dt * 14);
   } else {
-    state.stability = Math.max(0, state.stability - dt * 2);
+    state.stability = Math.max(0, state.stability - dt * 2.5);
   }
 
   const aligned = state.bellows[0] ? state.bellows[0].alignedPulses : 0;
-  if (!state.levelComplete && state.maintenanceTime >= state.maintenanceGoal && aligned >= 3 && state.stability > 0) {
+  const alignmentMet = state.level >= 2 || aligned >= 3;
+  if (!state.levelComplete && state.maintenanceTime >= state.maintenanceGoal && alignmentMet && state.stability > 0) {
     state.levelComplete = true;
     completeTitle.textContent = `Level ${state.level} Complete!`;
-    completeSummary.textContent = `Aligned Pulses: ${aligned} • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`;
+    completeSummary.textContent = state.level === 1
+      ? `Aligned Pulses: ${aligned} • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`
+      : `Dual Lanes Stabilized • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`;
     btnNextLevel.classList.toggle('hidden', state.level >= 2);
     setScreen('level-complete');
   }
@@ -222,9 +237,10 @@ function render() {
       ctx.font = '600 13px system-ui, sans-serif';
       const prefix = state.level === 1
         ? `Aligned: ${Math.min(aligned, targetPulses)}/${targetPulses} • `
-        : `Level ${state.level} Split Lanes (A: 700°C / B: 850°C) • `;
+        : `Level ${state.level} Dual Lanes (A: 650–800°C / B: 750–920°C) • `;
+      const holdLabel = state.level === 1 ? 'Hold 600–750°C' : 'Sync Hold';
       ctx.fillText(
-        `${prefix}Stability: ${Math.round(state.stability)}% • Hold 600–750°C: ${state.maintenanceTime.toFixed(1)}/${state.maintenanceGoal}s`,
+        `${prefix}Stability: ${Math.round(state.stability)}% • ${holdLabel}: ${state.maintenanceTime.toFixed(1)}/${state.maintenanceGoal}s`,
         width / 2,
         height - 18
       );

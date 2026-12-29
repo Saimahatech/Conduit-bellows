@@ -41,10 +41,10 @@ export class VoltageSurgeManager {
           h: height * 0.44,
           phase: 'warning',
           elapsed: 0,
-          warningDuration: 2.0,
-          activeDuration: 2.5,
+          warningDuration: 1.4,
+          activeDuration: 2.2,
         };
-        this.timer = 6.5;
+        this.timer = 4.5;
       }
       return false;
     }
