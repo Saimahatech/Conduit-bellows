@@ -25,6 +25,7 @@ const levelCompleteModal = document.getElementById('level-complete-modal');
 const completeTitle = document.getElementById('complete-title');
 const completeSummary = document.getElementById('complete-summary');
 const btnNextLevel = document.getElementById('btn-next-level');
+const btnRestartLevel = document.getElementById('btn-restart-level');
 const btnCompleteMenu = document.getElementById('btn-complete-menu');
 
 const tempHud = document.getElementById('temp-hud');
@@ -46,6 +47,7 @@ const state = {
   hearths: [],
   hazards: new VoltageSurgeManager(),
   level: 1,
+  score: 0,
   targetHeat: 650,
   stability: 100,
   pressureBalanced: true,
@@ -237,17 +239,23 @@ function updateTemperatureHud(dt) {
       : true;
   if (!state.levelComplete && state.maintenanceTime >= state.maintenanceGoal && alignmentMet && state.stability > 0) {
     state.levelComplete = true;
-    completeTitle.textContent = state.level >= 5 ? 'All 5 Levels Complete!' : `Level ${state.level} Complete!`;
-    completeSummary.textContent = state.level === 1
-      ? `Aligned Pulses: ${aligned} • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`
-      : state.level >= 4
-        ? `Sync Pulses: ${state.syncPulses} • Stability: ${Math.round(state.stability)}% • Window Left: ${Math.ceil(state.operatingWindow)}s`
-        : `All Hearths Stabilized • Stability: ${Math.round(state.stability)}% • Maintained: ${state.maintenanceGoal}s`;
+    const levelBonus = state.level * 500;
+    const stabilityBonus = Math.round(state.stability * 5);
+    const windowBonus = state.level >= 4 ? Math.round(state.operatingWindow * 10) : 0;
+    const pulseBonus = (aligned + state.syncPulses) * 50;
+    const levelScore = levelBonus + stabilityBonus + windowBonus + pulseBonus;
+    state.score += levelScore;
+
+    completeTitle.textContent = state.level >= 5 ? 'VICTORY! All 5 Levels Complete' : `Level ${state.level} Complete!`;
+    completeSummary.textContent = `Level Score: +${levelScore} • Total Score: ${state.score} • Stability: ${Math.round(state.stability)}%`;
+
     if (state.level < 5) {
       btnNextLevel.textContent = `Continue to Level ${state.level + 1}`;
       btnNextLevel.classList.remove('hidden');
+      btnRestartLevel.textContent = 'Restart Level';
     } else {
       btnNextLevel.classList.add('hidden');
+      btnRestartLevel.textContent = 'Play Again (Level 1)';
     }
     setScreen('level-complete');
   }
@@ -354,7 +362,10 @@ function gameLoop(timestamp) {
 }
 
 function setupMenu() {
-  btnPlay.addEventListener('click', () => startLevel(1));
+  btnPlay.addEventListener('click', () => {
+    state.score = 0;
+    startLevel(1);
+  });
   btnInstructions.addEventListener('click', () => setScreen('instructions'));
   btnBack.addEventListener('click', () => setScreen('menu'));
   btnExit.addEventListener('click', () => {
@@ -363,6 +374,14 @@ function setupMenu() {
   });
   btnReturnMenu.addEventListener('click', () => setScreen('menu'));
   btnNextLevel.addEventListener('click', () => startLevel(state.level + 1));
+  btnRestartLevel.addEventListener('click', () => {
+    if (state.level >= 5 && state.levelComplete) {
+      state.score = 0;
+      startLevel(1);
+    } else {
+      startLevel(state.level);
+    }
+  });
   btnCompleteMenu.addEventListener('click', () => setScreen('menu'));
 }
 
@@ -377,6 +396,10 @@ function setupInput() {
     }
 
     if (state.screen === 'playing') {
+      if (e.code === 'KeyR') {
+        startLevel(state.level);
+        return;
+      }
       const levelMap = { Digit1: 1, Digit2: 2, Digit3: 3 };
       for (const assembly of state.bellows) {
         if (!assembly.isPlayerNear) continue;
