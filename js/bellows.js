@@ -45,7 +45,7 @@ export class BellowsAssembly {
     const dist = Math.hypot(player.x - this.x, player.y - this.y);
     this.isPlayerNear = dist <= this.interactRadius;
 
-    const spaceHeld = this.isPlayerNear && keys.has('Space');
+    const spaceHeld = this.isPlayerNear && (keys.has('Space') || keys.has('KeyE'));
     const pointerHeld = pointer.down && this.containsPoint(pointer.x, pointer.y);
     const isCompressing = spaceHeld || pointerHeld;
 

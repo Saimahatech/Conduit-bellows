@@ -91,11 +91,20 @@ function render() {
   }
 
   if (state.screen === 'playing') {
+    if (state.player && state.player.moveTarget) {
+      const { x, y } = state.player.moveTarget;
+      ctx.strokeStyle = 'rgba(88, 166, 255, 0.55)';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(x, y, 8, 0, Math.PI * 2);
+      ctx.stroke();
+    }
+
     ctx.fillStyle = 'rgba(230, 237, 243, 0.75)';
     ctx.font = '600 14px system-ui, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText('Press Esc for Menu', width / 2, 16);
+    ctx.fillText('WASD / Click to Move  •  Space / E / Click Bellows to Compress  •  Esc for Menu', width / 2, 16);
   }
 }
 
@@ -143,10 +152,27 @@ function setupInput() {
     const rect = canvas.getBoundingClientRect();
     state.pointer.x = e.clientX - rect.left;
     state.pointer.y = e.clientY - rect.top;
+
+    if (state.screen === 'playing') {
+      const overBellows = state.bellows.some((b) => b.containsPoint(state.pointer.x, state.pointer.y));
+      canvas.style.cursor = overBellows ? 'pointer' : 'crosshair';
+    } else {
+      canvas.style.cursor = 'default';
+    }
   });
 
-  canvas.addEventListener('pointerdown', () => {
+  canvas.addEventListener('pointerdown', (e) => {
+    const rect = canvas.getBoundingClientRect();
+    state.pointer.x = e.clientX - rect.left;
+    state.pointer.y = e.clientY - rect.top;
     state.pointer.down = true;
+
+    if (state.screen === 'playing' && state.player) {
+      const clickedBellows = state.bellows.some((b) => b.containsPoint(state.pointer.x, state.pointer.y));
+      if (!clickedBellows) {
+        state.player.moveTarget = { x: state.pointer.x, y: state.pointer.y };
+      }
+    }
   });
 
   window.addEventListener('pointerup', () => {

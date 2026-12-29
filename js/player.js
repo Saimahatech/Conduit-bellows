@@ -17,6 +17,7 @@ export class Player {
     this.facing = 1; // 1 = right, -1 = left
     this.walkCycle = 0;
     this.isMoving = false;
+    this.moveTarget = null;
   }
 
   /**
@@ -34,6 +35,21 @@ export class Player {
     if (keys.has('KeyS') || keys.has('ArrowDown')) dy += 1;
     if (keys.has('KeyA') || keys.has('ArrowLeft')) dx -= 1;
     if (keys.has('KeyD') || keys.has('ArrowRight')) dx += 1;
+
+    if (dx !== 0 || dy !== 0) {
+      // Keyboard input overrides mouse click-to-move target
+      this.moveTarget = null;
+    } else if (this.moveTarget) {
+      const tx = this.moveTarget.x - this.x;
+      const ty = this.moveTarget.y - this.y;
+      const dist = Math.hypot(tx, ty);
+      if (dist > 6) {
+        dx = tx / dist;
+        dy = ty / dist;
+      } else {
+        this.moveTarget = null;
+      }
+    }
 
     this.isMoving = dx !== 0 || dy !== 0;
 
