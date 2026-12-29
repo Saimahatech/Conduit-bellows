@@ -5,7 +5,18 @@
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
 
+const mainMenu = document.getElementById('main-menu');
+const instructionsModal = document.getElementById('instructions-modal');
+const exitScreen = document.getElementById('exit-screen');
+
+const btnPlay = document.getElementById('btn-play');
+const btnInstructions = document.getElementById('btn-instructions');
+const btnExit = document.getElementById('btn-exit');
+const btnBack = document.getElementById('btn-back');
+const btnReturnMenu = document.getElementById('btn-return-menu');
+
 const state = {
+  screen: 'menu', // 'menu' | 'instructions' | 'playing' | 'exit'
   width: 0,
   height: 0,
   lastTime: 0,
@@ -13,6 +24,17 @@ const state = {
   keys: new Set(),
   pointer: { x: 0, y: 0, down: false },
 };
+
+/**
+ * Switch the active UI screen.
+ * @param {'menu' | 'instructions' | 'playing' | 'exit'} screen
+ */
+function setScreen(screen) {
+  state.screen = screen;
+  mainMenu.classList.toggle('hidden', screen !== 'menu');
+  instructionsModal.classList.toggle('hidden', screen !== 'instructions');
+  exitScreen.classList.toggle('hidden', screen !== 'exit');
+}
 
 /**
  * Resize the canvas to match its CSS display size, accounting for devicePixelRatio.
@@ -35,6 +57,9 @@ function resizeCanvas() {
  * @param {number} dt - Delta time in seconds since the last frame.
  */
 function update(dt) {
+  if (state.screen !== 'playing') {
+    return;
+  }
   state.elapsed += dt;
 }
 
@@ -61,12 +86,13 @@ function render() {
   }
   ctx.stroke();
 
-  // Center indicator
-  ctx.fillStyle = '#58a6ff';
-  ctx.font = '600 18px system-ui, sans-serif';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('Conduit Bellows — Canvas Ready', width / 2, height / 2);
+  if (state.screen === 'playing') {
+    ctx.fillStyle = '#58a6ff';
+    ctx.font = '600 18px system-ui, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText('Game Running — Press Esc for Menu', width / 2, height / 2);
+  }
 }
 
 /**
@@ -87,8 +113,26 @@ function gameLoop(timestamp) {
   requestAnimationFrame(gameLoop);
 }
 
+function setupMenu() {
+  btnPlay.addEventListener('click', () => setScreen('playing'));
+  btnInstructions.addEventListener('click', () => setScreen('instructions'));
+  btnBack.addEventListener('click', () => setScreen('menu'));
+  btnExit.addEventListener('click', () => {
+    window.close();
+    setScreen('exit');
+  });
+  btnReturnMenu.addEventListener('click', () => setScreen('menu'));
+}
+
 function setupInput() {
-  window.addEventListener('keydown', (e) => state.keys.add(e.code));
+  window.addEventListener('keydown', (e) => {
+    state.keys.add(e.code);
+    if (e.code === 'Escape') {
+      if (state.screen === 'playing' || state.screen === 'instructions') {
+        setScreen('menu');
+      }
+    }
+  });
   window.addEventListener('keyup', (e) => state.keys.delete(e.code));
 
   canvas.addEventListener('pointermove', (e) => {
@@ -109,7 +153,9 @@ function setupInput() {
 function init() {
   resizeCanvas();
   window.addEventListener('resize', resizeCanvas);
+  setupMenu();
   setupInput();
+  setScreen('menu');
   requestAnimationFrame(gameLoop);
 }
 

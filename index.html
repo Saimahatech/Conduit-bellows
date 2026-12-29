@@ -9,6 +9,39 @@
 <body>
   <main class="game-container">
     <canvas id="game-canvas" aria-label="Game Canvas"></canvas>
+
+    <div id="main-menu" class="menu-overlay" role="dialog" aria-labelledby="game-title">
+      <div class="menu-card">
+        <h1 id="game-title" class="game-title">Conduit Bellows</h1>
+        <p class="game-subtitle">Channel the flow. Master the pressure.</p>
+
+        <nav class="menu-actions" aria-label="Main Menu">
+          <button id="btn-play" class="menu-btn menu-btn--primary" type="button">Play</button>
+          <button id="btn-instructions" class="menu-btn" type="button">Instructions</button>
+          <button id="btn-exit" class="menu-btn menu-btn--danger" type="button">Exit</button>
+        </nav>
+      </div>
+    </div>
+
+    <div id="instructions-modal" class="menu-overlay hidden" role="dialog" aria-labelledby="instructions-title">
+      <div class="menu-card menu-card--wide">
+        <h2 id="instructions-title" class="modal-title">How to Play</h2>
+        <ul class="instructions-list">
+          <li><strong>Move / Aim:</strong> Use <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> or Arrow keys, or move your pointer.</li>
+          <li><strong>Interact:</strong> Click or press <kbd>Space</kbd> to activate conduits and bellows.</li>
+          <li><strong>Pause / Menu:</strong> Press <kbd>Esc</kbd> at any time to return to the main menu.</li>
+        </ul>
+        <button id="btn-back" class="menu-btn menu-btn--primary" type="button">Back</button>
+      </div>
+    </div>
+
+    <div id="exit-screen" class="menu-overlay hidden" role="dialog" aria-labelledby="exit-title">
+      <div class="menu-card">
+        <h2 id="exit-title" class="modal-title">Thanks for Playing</h2>
+        <p class="game-subtitle">You can safely close this tab, or return to the menu.</p>
+        <button id="btn-return-menu" class="menu-btn menu-btn--primary" type="button">Return to Menu</button>
+      </div>
+    </div>
   </main>
   <script type="module" src="js/main.js"></script>
 </body>
