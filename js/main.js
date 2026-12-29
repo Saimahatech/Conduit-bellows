@@ -3,6 +3,7 @@
  */
 
 import { renderSubstationBackground } from './background.js';
+import { Player } from './player.js';
 
 const canvas = document.getElementById('game-canvas');
 const ctx = canvas.getContext('2d');
@@ -25,6 +26,7 @@ const state = {
   elapsed: 0,
   keys: new Set(),
   pointer: { x: 0, y: 0, down: false },
+  player: null,
 };
 
 /**
@@ -63,6 +65,7 @@ function update(dt) {
     return;
   }
   state.elapsed += dt;
+  state.player.update(dt, state.keys, state.width, state.height);
 }
 
 /**
@@ -73,6 +76,10 @@ function render() {
 
   ctx.clearRect(0, 0, width, height);
   renderSubstationBackground(ctx, width, height, elapsed);
+
+  if (state.player) {
+    state.player.render(ctx, elapsed);
+  }
 
   if (state.screen === 'playing') {
     ctx.fillStyle = 'rgba(230, 237, 243, 0.75)';
@@ -140,6 +147,7 @@ function setupInput() {
 
 function init() {
   resizeCanvas();
+  state.player = new Player(state.width / 2, state.height / 2);
   window.addEventListener('resize', resizeCanvas);
   setupMenu();
   setupInput();
