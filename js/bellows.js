@@ -232,7 +232,7 @@ export function createBellowsAssemblies(width, height, level = 1) {
   }
 
   return [
-    new BellowsAssembly(trenchX + 70, height * 0.42, 'Bellows Alpha'),
-    new BellowsAssembly(trenchX + trenchW - 70, height * 0.58, 'Bellows Beta'),
+    new BellowsAssembly(trenchX + trenchW * 0.25, height * 0.52, 'Lane A Bellows'),
+    new BellowsAssembly(trenchX + trenchW * 0.75, height * 0.52, 'Lane B Bellows'),
   ];
 }

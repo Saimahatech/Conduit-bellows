@@ -127,7 +127,14 @@ function updateTemperatureHud(dt) {
   );
 
   hudCurrentHeat.textContent = `${Math.round(avgTemp)}°C`;
-  hudTargetHeat.textContent = `${state.targetHeat}°C`;
+  if (state.level >= 2 && state.hearths.length >= 2) {
+    const tA = Math.round(state.hearths[0].temperature);
+    const tB = Math.round(state.hearths[1].temperature);
+    hudCurrentHeat.textContent = `A:${tA}° B:${tB}°`;
+    hudTargetHeat.textContent = `700° / 850°`;
+  } else {
+    hudTargetHeat.textContent = `${state.targetHeat}°C`;
+  }
   hudProgressPct.textContent = `${Math.round(progress)}%`;
   hudProgressFill.style.width = `${progress}%`;
 
@@ -204,7 +211,7 @@ function render() {
       ctx.font = '600 13px system-ui, sans-serif';
       const prefix = state.level === 1
         ? `Aligned: ${Math.min(aligned, targetPulses)}/${targetPulses} • `
-        : `Level ${state.level}: Dual Bellows • `;
+        : `Level ${state.level} Split Lanes (A: 700°C / B: 850°C) • `;
       ctx.fillText(
         `${prefix}Stability: ${Math.round(state.stability)}% • Hold 600–750°C: ${state.maintenanceTime.toFixed(1)}/${state.maintenanceGoal}s`,
         width / 2,

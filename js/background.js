@@ -172,6 +172,10 @@ export function renderSubstationBackground(ctx, width, height, elapsed, level = 
       elapsed,
       18
     );
+
+    // Split-lane central divider
+    const dividerX = trenchX + trenchW / 2 - 6;
+    drawHazardStrip(ctx, dividerX, 0, 12, height);
   }
 
   // Forge areas positioned along the upper and lower trench bays
